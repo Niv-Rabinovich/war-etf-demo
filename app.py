@@ -575,7 +575,7 @@ ITA/XAR/PPA הן ×1 בלבד ולא כוללות סייבר, אנרגיה וס�
         def _norm(s):
             return int(round((s - lo) / (hi - lo) * 100)) if hi > lo else 50
         pills = ""
-        for t, s in scored:
+        for t, s in reversed(scored):   # תצוגה עולה — ב-RTL הנבחרות (הגבוהות) יוצאות משמאל
             sel = t in selected
             pills += (f'<span style="display:inline-block; margin:3px; padding:5px 12px; border-radius:999px; '
                       f'border:1px solid {sinfo["color"] if sel else BORDER}; '
@@ -585,7 +585,8 @@ ITA/XAR/PPA הן ×1 בלבד ולא כוללות סייבר, אנרגיה וס�
         st.markdown(
             f'<div style="margin:8px 0;"><span style="color:{sinfo["color"]}; font-weight:800; font-size:16px;">'
             f'{sinfo["he"]}</span> <span style="color:{MUTED}; font-size:13px;">— נבחרו 6 מתוך {len(scored)}</span>'
-            f'<div style="margin-top:6px;">{pills}</div></div>', unsafe_allow_html=True)
+            f'<div style="margin-top:6px;">{pills}</div></div>',
+            unsafe_allow_html=True)
 
     st.caption("💡 ההדגמה מבוססת על נתוני אמת. במוצר, שכבת ML תעדכן את הבחירה דינמית לפי מחקר ונתונים חיים.")
 
