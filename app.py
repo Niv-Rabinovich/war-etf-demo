@@ -575,7 +575,7 @@ ITA/XAR/PPA הן ×1 בלבד ולא כוללות סייבר, אנרגיה וס�
         def _norm(s):
             return int(round((s - lo) / (hi - lo) * 100)) if hi > lo else 50
         pills = ""
-        for t, s in reversed(scored):   # תצוגה עולה — ב-RTL הנבחרות (הגבוהות) יוצאות משמאל
+        for t, s in scored:   # יורד — ב-RTL הנבחרות (הגבוהות) יוצאות מימין, הספסל משמאל
             sel = t in selected
             pills += (f'<span style="display:inline-block; margin:3px; padding:5px 12px; border-radius:999px; '
                       f'border:1px solid {sinfo["color"] if sel else BORDER}; '
