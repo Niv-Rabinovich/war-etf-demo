@@ -8,10 +8,10 @@ from datetime import date
 import warnings
 warnings.filterwarnings("ignore")
 
-st.set_page_config(page_title="WAR (6F) ETF 3X | קסם קרנות נאמנות", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="הראל סל WAR (6F) 3X | הראל קרנות נאמנות", page_icon="🛡️", layout="wide")
 
 # ── Design system (minimal-luxury dark) ─────────────────────────────────────────
-ACCENT   = "#b21e35"   # בורדו — צבע ההדגשה היחיד
+ACCENT   = "#00A651"   # ירוק הראל — צבע ההדגשה היחיד
 POS      = "#29c46b"   # ירוק לתשואה חיובית
 NEG      = "#ef4444"   # אדום לשלילי
 MUTED    = "#8b93a3"
@@ -20,38 +20,74 @@ BORDER   = "#232a36"
 
 st.markdown(f"""
 <style>
-    .block-container {{ padding-top: 1.4rem; max-width: 1280px; }}
-    /* עברית — RTL על התוכן הראשי בלבד (הסיידבר נשאר משמאל כדי שהקיפול יעבוד) */
-    .block-container {{ direction: rtl; }}
-    .block-container p, .block-container li,
-    .block-container h1, .block-container h2, .block-container h3,
-    .block-container h4 {{ text-align: right; }}
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap');
+
+    html, body, .block-container, [data-testid="stSidebar"],
+    .stMarkdown, .stMetric, button, input, .stSelectbox, .stRadio {{
+        font-family: 'Heebo', system-ui, -apple-system, sans-serif !important;
+    }}
+    .block-container {{ padding-top: 1.4rem; max-width: 1320px; direction: rtl; }}
+    /* גודל טקסט בסיסי — מוגדל לתצוגת מצגת/מקרן */
+    .block-container p, .block-container li {{ font-size: 17px; line-height: 1.7; text-align: right; }}
+    .block-container h1 {{ font-size: 34px; }}
+    .block-container h2 {{ font-size: 28px; }}
+    .block-container h3 {{ font-size: 24px; }}
+    .block-container h4 {{ font-size: 20px; }}
+    .block-container h1, .block-container h2, .block-container h3, .block-container h4 {{ text-align: right; }}
     [data-testid="stSidebar"] {{ direction: rtl; text-align: right; }}
     /* טבלאות ומספרים נשארים LTR לקריאות נכונה */
     [data-testid="stDataFrame"], .js-plotly-plot {{ direction: ltr; }}
-    h1, h2, h3 {{ letter-spacing: .2px; }}
+    h1, h2, h3 {{ letter-spacing: .2px; font-weight: 800; }}
+    /* כיתובים (caption) גדולים יותר */
+    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ font-size: 14.5px !important; }}
+    /* תוויות פקדים (רדיו, בחירה, מספר) */
+    [data-testid="stWidgetLabel"] p, .stRadio label {{ font-size: 15.5px !important; }}
+
+    /* טאבים — הדגשת ירוק הראל בטאב הפעיל */
+    .stTabs [data-baseweb="tab-list"] {{ gap: 6px; }}
+    .stTabs [data-baseweb="tab"] {{ font-weight: 700; font-size: 17px; padding: 9px 16px; }}
+    .stTabs [aria-selected="true"] {{ color: {ACCENT} !important; }}
+    .stTabs [data-baseweb="tab-highlight"] {{ background-color: {ACCENT} !important; }}
+
     .hero {{
-        background: linear-gradient(135deg,#161b24,#0c0f14);
+        background: radial-gradient(130% 150% at 50% 0%, #18222d 0%, #0c0f14 68%);
         border: 1px solid {BORDER}; border-bottom: 3px solid {ACCENT};
-        border-radius: 16px; padding: 26px 30px; text-align: center; margin-bottom: 20px;
+        border-radius: 18px; padding: 34px 30px; text-align: center; margin-bottom: 24px;
+        box-shadow: 0 12px 44px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.04);
     }}
-    .hero-title {{ font-size: 34px; font-weight: 900; letter-spacing: 1px; color: #fff; margin: 0; }}
-    .hero-sub   {{ color: #b9c0cc; margin-top: 6px; font-size: 15px; }}
-    .hero-tag   {{ color: {MUTED}; font-size: 11px; margin-top: 10px;
+    .hero-title {{ font-size: 46px; font-weight: 900; letter-spacing: 1px; color: #fff; margin: 0;
+                   text-shadow: 0 2px 26px rgba(0,166,81,.28); }}
+    .hero-sub   {{ color: #c2c9d4; margin-top: 10px; font-size: 18.5px; }}
+    .hero-tag   {{ color: {MUTED}; font-size: 13px; margin-top: 14px;
                    text-transform: uppercase; letter-spacing: 3px; }}
+
     .kpi {{
-        background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 14px;
-        padding: 16px 14px; text-align: center; height: 100%;
+        background: linear-gradient(180deg, {SURFACE}, #10151d);
+        border: 1px solid {BORDER}; border-radius: 16px;
+        padding: 20px 14px; text-align: center; height: 100%;
+        transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
     }}
-    .kpi-label {{ font-size: 12px; color: {MUTED}; }}
-    .kpi-value {{ font-size: 29px; font-weight: 800; margin: 7px 0 4px; line-height: 1; }}
-    .kpi-sub   {{ font-size: 11px; color: #6b7280; }}
+    .kpi:hover {{ transform: translateY(-3px); border-color: {ACCENT}66;
+                  box-shadow: 0 10px 26px rgba(0,0,0,.36); }}
+    .kpi-label {{ font-size: 14px; color: {MUTED}; letter-spacing: .3px; }}
+    .kpi-value {{ font-size: 30px; font-weight: 900; margin: 9px 0 5px; line-height: 1.05;
+                  font-variant-numeric: tabular-nums; white-space: nowrap; }}
+    .kpi-sub   {{ font-size: 12.5px; color: #6b7280; }}
+
     .sector-card {{
-        background: {SURFACE}; border: 1px solid {BORDER}; border-right: 4px solid;
-        border-radius: 12px; padding: 14px 16px; height: 100%;
+        background: linear-gradient(180deg, {SURFACE}, #10151d);
+        border: 1px solid {BORDER}; border-right: 4px solid;
+        border-radius: 14px; padding: 16px 18px; height: 100%;
+        transition: transform .16s ease, box-shadow .16s ease;
     }}
-    .sector-name {{ font-size: 15px; font-weight: 800; }}
-    .sector-tk   {{ font-size: 12px; color: {MUTED}; }}
+    .sector-card:hover {{ transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0,0,0,.32); }}
+    .sector-name {{ font-size: 17px; font-weight: 800; }}
+    .sector-tk   {{ font-size: 13.5px; color: {MUTED}; }}
+
+    /* כפתורים */
+    .stButton>button {{ border-radius: 10px; font-weight: 700; font-size: 15.5px; border: 1px solid {BORDER};
+                        transition: all .15s ease; }}
+    .stButton>button:hover {{ border-color: {ACCENT}; color: {ACCENT}; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -72,7 +108,7 @@ SECTORS = {
     },
     "סקטור 2: סייבר הגנתי 🔐": {
         "stocks": ["CRWD", "PANW", "ZS", "FTNT", "NET", "S"],
-        "color": "#10b981", "he": "סייבר הגנתי",
+        "color": "#ec4899", "he": "סייבר הגנתי",
         "desc": "חברות טכנולוגיית אבטחה לענן. מלחמות מודרניות כוללות חזית דיגיטלית המאלצת הקפצת תקציבי הגנה.",
     },
     "סקטור 3: אנרגיה מסורתית ⛽": {
@@ -92,12 +128,20 @@ SECTORS = {
     },
 }
 
+# מאגר מועמדים מורחב לכל סקטור (מעבר ל-6 הליבה) — עבור הדגמת מנוע הבחירה של ה-AI
+CANDIDATE_EXTRAS = {
+    "תעשיות ביטחוניות ונשק": ["BA", "TDG", "KTOS", "AXON"],
+    "סייבר הגנתי": ["VRNS", "OKTA", "TENB", "RPD"],
+    "אנרגיה מסורתית": ["OXY", "VLO", "PSX", "EOG"],
+    "ספנות ותובלה ימית": ["DAC", "SBLK", "GNK", "INSW"],
+    "תקשורת לוויינית ומודיעין AI": ["BAH", "SAIC", "RKLB", "ASTS"],
+}
+
 BENCHMARK_ETFS = {
     "ITA (iShares Defense ETF)": {"ticker": "ITA", "color": "#2196F3", "dash": "dash"},
     "XAR (SPDR Aerospace ETF)":  {"ticker": "XAR", "color": "#FF9800", "dash": "dot"},
     "PPA (Invesco Defense ETF)": {"ticker": "PPA", "color": "#9C27B0", "dash": "dashdot"},
-    "הראל ת\"א בטחוניות 🇮🇱": {"ticker": "HRL_DEF", "color": "#2e7d32", "dash": "longdash",
-                              "custom": "harel_ta_defense.csv"},
+    "DFEN (3x Defense ⚔️ מתחרה ממונף)": {"ticker": "DFEN", "color": "#f43f5e", "dash": "longdash"},
 }
 
 WAR_PERIODS = {
@@ -108,7 +152,6 @@ WAR_PERIODS = {
 }
 
 PERIODS_ANALYSIS = {
-    "לפני המלחמות (2021)":         ("2021-01-01", "2022-02-23"),
     "מלחמת אוקראינה (2022)":       ("2022-02-24", "2022-12-31"),
     "בין המלחמות (2023 H1)":       ("2023-01-01", "2023-10-06"),
     "מלחמת עזה (2023-24)":         ("2023-10-07", "2024-06-30"),
@@ -117,8 +160,8 @@ PERIODS_ANALYSIS = {
 }
 
 FUND_STRUCTURE = {
-    "שם הקרן": "WAR (6F) ETF 3X",
-    "מנהל הקרן (מנפיק)": "קסם קרנות נאמנות בע\"מ (2003)",
+    "שם הקרן": "הראל סל WAR (6F) 3X",
+    "מנהל הקרן (מנפיק)": "הראל קרנות נאמנות בע\"מ (קבוצת הראל ביטוח ופיננסים)",
     "נאמן": "מזרחי טפחות חברה לנאמנויות בע\"מ",
     "סוג קרן": "קרן פטורה",
     "דמי ניהול": "2.00% לשנה — מנוכה יומית",
@@ -188,6 +231,17 @@ def load_custom_series(csv_name):
     df = pd.read_csv(path, parse_dates=["date"]).set_index("date")
     return df["close"]
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def load_fx(start, end):
+    """שער חליפין USD/ILS יומי מ-Yahoo (USDILS=X) — כמה שקלים לדולר."""
+    raw = yf.download("USDILS=X", start=start, end=end, auto_adjust=True, progress=False)
+    if raw is None or raw.empty:
+        return None
+    s = raw["Close"]
+    if isinstance(s, pd.DataFrame):
+        s = s.iloc[:, 0]
+    return s.dropna()
+
 def bench_label(name):
     """תווית קצרה לגרף: החלק בסוגריים אם קיים, אחרת השם המלא."""
     return name.split("(")[1].rstrip(")") if "(" in name else name
@@ -227,7 +281,7 @@ def fund_weights(stock_selection, cap=0.20):
     return df
 
 # עלויות המוצר הממונף — מנוכות מהתשואה כדי שהמספרים יהיו נטו (ולא ברוטו אופטימי)
-TER_ANNUAL   = 0.02    # דמי ניהול קסם (2%)
+TER_ANNUAL   = 0.02    # דמי ניהול הראל (2%)
 FINANCE_RATE = 0.045   # עלות מימון המינוף ≈ ריבית חסרת-סיכון, על החלק המושאל
 TRADING_DAYS = 252
 
@@ -262,18 +316,30 @@ def range_selector():
     )
 
 def style_fig(fig):
-    """אחידות עיצובית לכל הגרפים — מקרא שקוף, מרווחים נקיים."""
+    """אחידות עיצובית לכל הגרפים — רקע שקוף, רשת עדינה, tooltip וטיפוגרפיה אחידים."""
     fig.update_layout(
-        legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(size=11)),
-        margin=dict(l=20, r=20, t=20, b=20),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Heebo, system-ui, sans-serif", color="#cbd2dc", size=14),
+        legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(size=13, color="#cbd2dc")),
+        margin=dict(l=24, r=24, t=28, b=24),
+        hoverlabel=dict(bgcolor="#0f141c", bordercolor=BORDER,
+                        font=dict(family="Heebo, sans-serif", color="#e6e8ec", size=14)),
     )
+    fig.update_xaxes(gridcolor="rgba(255,255,255,0.045)", zeroline=False,
+                     linecolor=BORDER, tickcolor=BORDER, tickfont=dict(size=13),
+                     title_font=dict(color=MUTED, size=14))
+    fig.update_yaxes(gridcolor="rgba(255,255,255,0.055)", zeroline=False,
+                     linecolor=BORDER, tickcolor=BORDER, tickfont=dict(size=13),
+                     title_font=dict(color=MUTED, size=14))
     return fig
 
 # ── Sidebar (פשוט — מתקדם מוסתר) ─────────────────────────────────────────────────
 with st.sidebar:
     st.markdown("### ⚙️ הגדרות")
-    lev_factor = st.select_slider("מינוף", options=[1, 2, 3], value=3,
-                                  help="רמת המינוף של התעודה")
+    # מוצר קבוע — הקרן ממונפת ×3. המינוף מובנה במוצר ואינו נבחר ע"י המשקיע.
+    lev_factor = 3
+    st.markdown(f"**מינוף הקרן:** ×{lev_factor} · קבוע")
+    st.caption("תעודת סל ממונפת ×3 — המינוף מובנה במוצר, לא לבחירת המשקיע.")
 
     with st.expander("הגדרות מתקדמות", expanded=False):
         st.caption("סקטורים ומניות")
@@ -318,11 +384,14 @@ with st.spinner("📡 טוען נתוני שוק..."):
             if s is not None and not s.empty:
                 prices_full[cfg["ticker"]] = s.reindex(prices_full.index, method="ffill")
     sec_ret_full = sector_returns(prices_full, stock_selection)
+    fx_raw = load_fx(DATA_START, str(date.today()))
+    fx_full = (fx_raw.reindex(prices_full.index, method="ffill").bfill()
+               if fx_raw is not None and not fx_raw.empty else None)
 
 # ── Brand / logo ────────────────────────────────────────────────────────────────
-# אם קיים qesem_logo.png בתיקייה — מוצג אוטומטית. אחרת מוצג wordmark טקסטואלי.
+# אם קיים harel_logo.png בתיקייה — מוצג אוטומטית מעל הכותרת. אחרת מוצג wordmark טקסטואלי.
 import os as _os
-_LOGO = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "qesem_logo.png")
+_LOGO = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "harel_logo.png")
 if _os.path.exists(_LOGO):
     _lc = st.columns([2, 1, 2])
     _lc[1].image(_LOGO, use_container_width=True)
@@ -330,15 +399,19 @@ if _os.path.exists(_LOGO):
 # ── Hero ────────────────────────────────────────────────────────────────────────
 st.markdown(f"""
 <div class="hero">
-    <div class="hero-tag" style="margin:0 0 8px;color:{ACCENT}">◆ קסם קרנות נאמנות בע״מ</div>
+    <div style="display:inline-block; padding:6px 18px; border:1px solid {ACCENT}66; border-radius:999px;
+                color:{ACCENT}; font-weight:800; font-size:15px; letter-spacing:3px; margin-bottom:16px;
+                background:rgba(0,166,81,.06)">◆ הראל סל</div>
     <div class="hero-title">🛡️ WAR (6F) ETF 3X</div>
     <div class="hero-sub">תעודת סל ממונפת ×3 — חשיפה ממוקדת לכלכלת מלחמה</div>
-    <div class="hero-tag">הנפקה ראשונה לציבור · ניהול ע״י מנוע AI</div>
+    <div class="hero-tag">הראל קרנות נאמנות בע״מ · הנפקה ראשונה לציבור · ניהול ע״י מנוע AI</div>
 </div>
 """, unsafe_allow_html=True)
 
 # ── Period selector ─────────────────────────────────────────────────────────────
-sel_period = st.radio("תקופת ניתוח", list(GLOBAL_PERIODS.keys()), horizontal=True, index=0)
+_default_period = "📅 כל הזמן"
+sel_period = st.radio("תקופת ניתוח", list(GLOBAL_PERIODS.keys()), horizontal=True,
+                      index=list(GLOBAL_PERIODS.keys()).index(_default_period))
 if GLOBAL_PERIODS[sel_period] is None:
     fc1, fc2 = st.columns(2)
     d_s = fc1.date_input("מתאריך", value=DATA_START_DATE, min_value=DATA_START_DATE, max_value=date.today())
@@ -382,7 +455,9 @@ with tab_story:
     cards[5].markdown(kpi("Calmar", f"{cal_lev:.2f}", "תשואה / סיכון", ACCENT), unsafe_allow_html=True)
 
     st.caption(f"📌 כל המספרים הממונפים מוצגים **נטו** — בניכוי דמי ניהול {TER_ANNUAL*100:.0f}% "
-               f"ועלות מימון המינוף (~{FINANCE_RATE*100:.1f}% שנתי על החלק המושאל).")
+               f"ועלות מימון המינוף (~{FINANCE_RATE*100:.1f}% שנתי על החלק המושאל). "
+               f"⏱️ **התשואה השנתית תלויה בתקופה שנבחרה** — זהו מוצר טקטי, ונתוני טווח ארוך "
+               f"הם אילוסטרטיביים בלבד (ראו סימולציית העסקה הטקטית).")
 
     st.divider()
     st.markdown("### 💡 התזה")
@@ -435,6 +510,85 @@ ITA/XAR/PPA הן ×1 בלבד ולא כוללות סייבר, אנרגיה וס�
                    f"המשקל הגבוה ביותר כרגע: **{mx:.1f}%** — ✅ כל המניות מתחת לתקרה "
                    f"(בדמו: סל ייצוגי במשקל שווה).")
 
+    # ── מנוע הבחירה של ה-AI — הדגמה אינטראקטיבית ──
+    st.divider()
+    st.markdown("### 🤖 מנוע הבחירה — כך ה-AI בוחר ומחליף מניות")
+    st.caption("המנוע מדרג מאגר מועמדים בכל סקטור לפי סיגנל ובוחר את 6 המובילים. "
+               "שנה את מצב השוק וראה איך הבחירה מתחלפת. הציונים מחושבים מנתונים אמיתיים — "
+               "הדגמת מתודולוגיה; במוצר, שכבת ML תעדכן דינמית לפי מחקר ונתונים חיים.")
+
+    scenario = st.radio("מצב שוק (מדמה שינוי פרמטרים של המנוע)",
+                        ["🔴 הסלמה", "🟢 רגיעה", "⚪ נורמלי"], horizontal=True, key="sel_scenario")
+
+    st.markdown(f"""
+    <div style="background:{SURFACE}; border:1px solid {BORDER}; border-radius:12px;
+                padding:14px 18px; margin:10px 0 8px; font-size:15.5px; line-height:1.8;">
+        <b style="color:{ACCENT};">איך לקרוא את זה:</b><br>
+        • כל סקטור מציג <b>10 מניות מועמדות</b>, מדורגות לפי <b>ציון 0–100</b>.<br>
+        • <b style="color:{ACCENT};">צבוע + ✓</b> = 6 המניות שהמנוע בחר לקרן ·
+          <span style="color:{MUTED};">אפור = "על הספסל", לא נבחרו כרגע</span>.<br>
+        • הציון = כמה המניה נהנתה מתקופות הסלמה בעבר (מחושב מנתוני אמת).<br>
+        • <b>שנה את "מצב השוק" למעלה</b> — והבחירה מתחלפת מול העיניים.
+          זה בדיוק ה-AI שמחליף מניות לפי התנאים בשוק.
+    </div>""", unsafe_allow_html=True)
+
+    cand_by_sector = {k: list(dict.fromkeys(SECTORS[k]["stocks"] + CANDIDATE_EXTRAS.get(SECTORS[k]["he"], [])))
+                      for k in SECTORS}
+    all_cands = sorted({t for v in cand_by_sector.values() for t in v})
+    with st.spinner("טוען מאגר מועמדים..."):
+        cpx = load_prices(all_cands, "2021-01-01", str(date.today()))
+    cret = cpx.pct_change()
+
+    _WARW  = [("2022-02-24", "2022-12-31"), ("2023-10-07", "2024-06-30"),
+              ("2024-04-13", "2024-10-31"), ("2025-06-13", "2025-06-24")]
+    _CALMW = [("2021-01-01", "2022-02-23"), ("2023-01-01", "2023-10-06")]
+
+    def _winmean(t, wins):
+        vals = []
+        for a, b in wins:
+            if t in cret.columns:
+                s = cret[t].loc[a:b].dropna()
+                if len(s) > 3:
+                    vals.append(float((1 + s).prod() - 1))
+        return float(np.mean(vals)) if vals else None
+
+    def _score(t):
+        if t not in cpx.columns:
+            return None
+        if "הסלמה" in scenario:
+            return _winmean(t, _WARW)
+        elif "רגיעה" in scenario:
+            return _winmean(t, _CALMW)
+        s = cret[t].dropna().tail(126)          # נורמלי — מומנטום ~6 חודשים
+        return float((1 + s).prod() - 1) if len(s) > 20 else None
+
+    for k in SECTORS:
+        sinfo = SECTORS[k]
+        scored = [(t, _score(t)) for t in cand_by_sector[k]]
+        scored = [(t, s) for t, s in scored if s is not None]
+        if not scored:
+            continue
+        scored.sort(key=lambda x: x[1], reverse=True)
+        selected = {t for t, _ in scored[:6]}
+        vals = [s for _, s in scored]
+        lo, hi = min(vals), max(vals)
+        def _norm(s):
+            return int(round((s - lo) / (hi - lo) * 100)) if hi > lo else 50
+        pills = ""
+        for t, s in scored:
+            sel = t in selected
+            pills += (f'<span style="display:inline-block; margin:3px; padding:5px 12px; border-radius:999px; '
+                      f'border:1px solid {sinfo["color"] if sel else BORDER}; '
+                      f'background:{sinfo["color"]+"26" if sel else "transparent"}; '
+                      f'color:{"#fff" if sel else MUTED}; font-size:14px; font-weight:{800 if sel else 500};">'
+                      f'{"✓ " if sel else ""}{t} · {_norm(s)}</span>')
+        st.markdown(
+            f'<div style="margin:8px 0;"><span style="color:{sinfo["color"]}; font-weight:800; font-size:16px;">'
+            f'{sinfo["he"]}</span> <span style="color:{MUTED}; font-size:13px;">— נבחרו 6 מתוך {len(scored)}</span>'
+            f'<div style="margin-top:6px;">{pills}</div></div>', unsafe_allow_html=True)
+
+    st.caption("💡 ההדגמה מבוססת על נתוני אמת. במוצר, שכבת ML תעדכן את הבחירה דינמית לפי מחקר ונתונים חיים.")
+
     with st.expander("📋 מתודולוגיה וגילוי נאות — חשוב לקרוא"):
         st.markdown(f"""
 **ניהול ע"י מנוע AI (לפי התשקיף):** הרכב הקרן אינו קבוע ידנית — מנוע בינה מלאכותית של מנהל הקרן בוחר ומעדכן
@@ -449,7 +603,7 @@ ITA/XAR/PPA הן ×1 בלבד ולא כוללות סייבר, אנרגיה וס�
 
 **עלויות:** התשואות הממונפות מוצגות **נטו** — בניכוי דמי ניהול {TER_ANNUAL*100:.0f}% לשנה ועלות מימון
 המינוף (~{FINANCE_RATE*100:.1f}% שנתי על החלק המושאל, ≈{(TER_ANNUAL+(lev_factor-1)*FINANCE_RATE)*100:.1f}%
-דראג שנתי כולל ב-{lev_factor}x). תעודות ההשוואה (ITA/XAR/PPA/הראל/S&P) משקפות את עלויותיהן בפועל דרך מחירן.
+דראג שנתי כולל ב-{lev_factor}x). תעודות ההשוואה (ITA/XAR/PPA/DFEN/S&P) משקפות את עלויותיהן בפועל דרך מחירן.
         """)
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -480,7 +634,7 @@ with tab_perf:
     nav_lev = lev_nav(etf_r, lev_factor)
     fig_bt.add_trace(go.Scatter(x=nav_lev.index, y=nav_lev.values,
                                 name=f"War ETF {lev_factor}x ⭐", line=dict(color=ACCENT, width=3.5),
-                                fill="tozeroy", fillcolor="rgba(178,30,53,0.06)"))
+                                fill="tozeroy", fillcolor="rgba(0,166,81,0.06)"))
     fig_bt.update_layout(height=470, hovermode="x unified", yaxis_title="שווי תיק (בסיס 100)",
                          xaxis=dict(rangeselector=range_selector(), type="date", title="תאריך"),
                          legend=dict(x=0.01, y=0.99))
@@ -541,7 +695,7 @@ with tab_perf:
             fig_dd.add_trace(go.Scatter(x=dd.index, y=dd.values, name=name, mode="lines",
                 line=dict(color=colors_line.get(name, "#6b7280"), width=2),
                 fill="tozeroy" if is_lev else None,
-                fillcolor="rgba(178,30,53,0.07)" if is_lev else None))
+                fillcolor="rgba(0,166,81,0.07)" if is_lev else None))
         fig_dd.add_hline(y=0, line_dash="dot", line_color="#555", line_width=1)
         fig_dd.update_layout(height=330, hovermode="x unified", yaxis=dict(title="Drawdown (%)", ticksuffix="%"),
                              xaxis=dict(rangeselector=range_selector(), type="date"), legend=dict(x=0.01, y=0.01))
@@ -615,107 +769,204 @@ with tab_perf:
 # TAB 3 — סימולציית השקעה (עצמאי, עם טווחי זמן משלו)
 # ═══════════════════════════════════════════════════════════════════════════════
 with tab_sim:
-    st.markdown("### 💰 סימולציית השקעה — כמה היית מרוויח?")
-    st.caption("בחר סכום וטווח זמן, וראה איך ההשקעה הייתה מתפתחת (נטו — בניכוי דמי ניהול ומימון מינוף).")
+    st.markdown("### 💰 סימולציית עסקה טקטית — כמה היית מרוויח סביב אירוע?")
+    st.caption("בחר סכום, מטבע ואירוע הסלמה — וראה את העסקה הטקטית: נכנסת בתחילת האירוע, יצאת בסופו. "
+               "נטו (בניכוי דמי ניהול ומימון מינוף), עם המרת שער חליפין ₪/$ אמיתית.")
 
     data_start, data_end = prices_full.index.min(), prices_full.index.max()
-    cc = st.columns([1.2, 2])
-    invest_amount = cc[0].number_input("💵 סכום השקעה (₪)", min_value=100, max_value=10_000_000,
+
+    SIM_EVENTS = {
+        "🇮🇱 מלחמת עזה (2023–24)":       ("2023-10-07", "2024-06-30"),
+        "🇮🇷 תקיפות ישראל-איראן (2024)":  ("2024-04-13", "2024-10-31"),
+        "🇮🇷 מלחמת 12 הימים (יוני 2025)": ("2025-06-13", "2025-06-24"),
+        "🇺🇦 מלחמת אוקראינה (2022)":      ("2022-02-24", "2022-12-31"),
+        "🔥 כל מלחמות המזה\"ת (7.10 →)":   ("2023-10-07", None),
+        "📆 חלון מותאם אישית":            None,
+    }
+
+    cc = st.columns([1.3, 0.9, 2.4])
+    invest_amount = cc[0].number_input("💵 סכום השקעה", min_value=100, max_value=10_000_000,
                                        value=10_000, step=1_000, format="%d")
-    RANGES = {"שנה": 1, "3 שנים": 3, "5 שנים": 5}
-    choice = cc[1].radio("📅 טווח זמן", list(RANGES) + ["כל התקופה", "מותאם אישית"],
-                         horizontal=True, index=1)
-    if choice == "מותאם אישית":
+    cur = cc[1].radio("מטבע", ["₪", "$"], horizontal=True)
+    ev_choice = cc[2].selectbox("⚔️ בחר אירוע הסלמה", list(SIM_EVENTS.keys()))
+    sym = cur
+
+    if SIM_EVENTS[ev_choice] is None:
         dca, dcb = st.columns(2)
-        s_in = dca.date_input("מתאריך", value=(data_end - pd.DateOffset(years=3)).date(),
+        s_in = dca.date_input("מתאריך", value=pd.Timestamp("2025-06-13").date(),
                               min_value=data_start.date(), max_value=data_end.date())
-        e_in = dcb.date_input("עד תאריך", value=data_end.date(),
+        e_in = dcb.date_input("עד תאריך", value=pd.Timestamp("2025-06-24").date(),
                               min_value=data_start.date(), max_value=data_end.date())
         sim_s, sim_e = pd.Timestamp(s_in), pd.Timestamp(e_in)
-    elif choice == "כל התקופה":
-        sim_s, sim_e = data_start, data_end
     else:
-        sim_s, sim_e = data_end - pd.DateOffset(years=RANGES[choice]), data_end
-    # לא חורגים מהדטא שיש לנו (2021 → היום)
+        _es, _ee = SIM_EVENTS[ev_choice]
+        sim_s = pd.Timestamp(_es)
+        sim_e = data_end if _ee is None else pd.Timestamp(_ee)
     sim_s, sim_e = max(sim_s, data_start), min(sim_e, data_end)
 
+    # סדרות תשואה
     etf_full = sec_ret_full.mean(axis=1)
+    etf_lev_full = lev_net(etf_full, lev_factor)
     spy_full = prices_full["SPY"].pct_change().dropna() if "SPY" in prices_full.columns else None
-    etf_s = etf_full.loc[sim_s:sim_e]
-    spy_s = spy_full.loc[sim_s:sim_e] if spy_full is not None else None
 
-    if len(etf_s) < 5:
-        st.warning("טווח קצר מדי. בחר טווח זמן ארוך יותר.")
+    # נכסים להשוואה: (תווית, תשואות יומיות, שקלי?, צבע, dash, כוכב)
+    assets = [(f"WAR ETF {lev_factor}x", etf_lev_full, False, ACCENT, None, True)]
+    if spy_full is not None:
+        assets.append(("S&P 500", spy_full, False, "#8a93a3", "dash", False))
+    for bname in bench_selected:
+        cfg = BENCHMARK_ETFS[bname]; bt = cfg["ticker"]
+        if bt in prices_full.columns:
+            assets.append((bench_label(bname), prices_full[bt].pct_change().dropna(),
+                           bt == "HRL_DEF", cfg["color"], cfg.get("dash"), False))
+
+    def nav_series(r_full, ps, pe, is_ils=False):
+        """שווי תיק במטבע הנבחר על פני חלון — כולל המרת ₪/$ אמיתית. None אם אין נתון."""
+        r = r_full.loc[ps:pe].dropna()
+        if len(r) < 3:
+            return None
+        cum = (1 + r).cumprod()
+        mult = 1.0
+        if fx_full is not None and len(fx_full):
+            fw = fx_full.loc[ps:pe]
+            if len(fw):
+                fr = (fw / float(fw.iloc[0])).reindex(cum.index, method="ffill").bfill()
+                mult = (1.0 if is_ils else fr) if cur == "₪" else ((1.0 / fr) if is_ils else 1.0)
+        return cum * mult * invest_amount
+
+    nav_fund = nav_series(etf_lev_full, sim_s, sim_e, False)
+    if nav_fund is None:
+        st.warning("אין מספיק נתונים בחלון שנבחר. בחר אירוע אחר או חלון רחב יותר.")
     else:
-        def pf(r): return float((1 + r).prod()) * invest_amount
-        final_lev = pf(lev_net(etf_s, lev_factor))
-        final_spy = pf(spy_s) if spy_s is not None and len(spy_s) else None
-        profit = final_lev - invest_amount
-        yrs = max((sim_e - sim_s).days / 365.25, 0.01)
+        final_lev = float(nav_fund.iloc[-1]); profit = final_lev - invest_amount
+        n_days = (sim_e - sim_s).days; n_trade = len(nav_fund)
 
         st.markdown(f"""
         <div class="hero" style="margin-top:10px">
-            <div class="hero-tag">השקעה של ₪{invest_amount:,.0f} הייתה הופכת ל־</div>
-            <div class="hero-title" style="color:{pos_neg(profit)}">₪{final_lev:,.0f}</div>
-            <div class="hero-sub">רווח של ₪{profit:,.0f} ({(final_lev/invest_amount-1)*100:+.0f}%) ·
-            על פני {yrs:.1f} שנים · War ETF {lev_factor}x</div>
+            <div class="hero-tag">השקעת {sym}{invest_amount:,.0f} בתחילת {ev_choice}</div>
+            <div class="hero-title" style="color:{pos_neg(profit)}">{sym}{final_lev:,.0f}</div>
+            <div class="hero-sub">רווח {sym}{profit:,.0f} ({(final_lev/invest_amount-1)*100:+.0f}%) ·
+            על פני {n_days} ימים ({n_trade} ימי מסחר) · WAR ETF {lev_factor}x</div>
         </div>""", unsafe_allow_html=True)
 
-        st.warning("⚠️ **מוצר טקטי — לא להחזקה ארוכת טווח.** התעודה מיועדת להחזקה סביב אירועי הסלמה. "
-                   "המינוף היומי גורם לשחיקה מתמטית (vol decay) בתקופות דשדוש — התשואה הרב-שנתית מוצגת "
-                   "להמחשת התזה, לא כהמלצת החזקה ממושכת.")
+        # שיא בתוך האירוע — נקודת המימוש הטקטית
+        peak_val = float(nav_fund.max()); peak_date = nav_fund.idxmax()
+        peak_ret = (peak_val / invest_amount - 1) * 100
+        st.markdown(f"""
+        <div style="background:rgba(0,166,81,.08); border:1px solid {ACCENT}55; border-radius:12px;
+                    padding:13px 18px; margin:2px 0 16px; text-align:center; font-size:16.5px;">
+            🚀 <b>שיא בתוך האירוע:</b>
+            <span style="color:{ACCENT}; font-weight:900;">{peak_ret:+.1f}%</span>
+            ({sym}{peak_val:,.0f}) ב-{peak_date.strftime('%d.%m.%y')} —
+            <span style="color:{MUTED};">נקודת המימוש הטקטית, לפני דה-אסקלציה</span>
+        </div>""", unsafe_allow_html=True)
 
-        k = st.columns(3)
-        k[0].markdown(kpi(f"War ETF {lev_factor}x", f"₪{final_lev:,.0f}",
-                          f"{(final_lev/invest_amount-1)*100:+.1f}%", pos_neg(profit)), unsafe_allow_html=True)
-        k[1].markdown(kpi("S&P 500", f"₪{final_spy:,.0f}" if final_spy else "—",
-                          f"{((final_spy or invest_amount)/invest_amount-1)*100:+.1f}%" if final_spy else "—",
-                          pos_neg((final_spy or invest_amount)-invest_amount)), unsafe_allow_html=True)
-        k[2].markdown(kpi("יתרון על S&P", f"×{final_lev/final_spy:.1f}" if final_spy else "—",
-                          f"+₪{final_lev-(final_spy or 0):,.0f}" if final_spy else "—", ACCENT), unsafe_allow_html=True)
+        # NAV לכל נכס בחלון — מדלגים על מי שאין לו נתון (טיפול חלק בהראל)
+        navs = []
+        for (lbl, r, is_ils, color, dash, star) in assets:
+            nv = nav_series(r, sim_s, sim_e, is_ils)
+            if nv is not None:
+                navs.append((lbl, nv, color, dash, star))
 
-        nav_l = (1 + lev_net(etf_s, lev_factor)).cumprod() * invest_amount
+        st.markdown("#### 📊 מול תעודות ההשוואה — באותו חלון בדיוק")
+        kcols = st.columns(len(navs))
+        for i, (lbl, nv, color, dash, star) in enumerate(navs):
+            fv = float(nv.iloc[-1]); ret = (fv / invest_amount - 1) * 100
+            kcols[i].markdown(kpi(lbl, f"{sym}{fv:,.0f}", f"{ret:+.1f}%",
+                                  ACCENT if star else pos_neg(ret)), unsafe_allow_html=True)
+
         fig_sim = go.Figure()
-        for war_name, wp in WAR_PERIODS.items():
-            ws, we = pd.Timestamp(wp["start"]), pd.Timestamp(wp["end"])
-            if ws <= sim_e and we >= sim_s:
-                fig_sim.add_vrect(x0=max(ws, sim_s), x1=min(we, sim_e), fillcolor=wp["fill"],
-                                  line=dict(color=wp["line"], width=1), layer="below",
-                                  annotation_text=war_name.split(" ")[0],
-                                  annotation_position="top left", annotation_font_size=9)
-        if spy_s is not None and len(spy_s):
-            nav_s = (1 + spy_s).cumprod() * invest_amount
-            fig_sim.add_trace(go.Scatter(x=nav_s.index, y=nav_s.values, name="S&P 500",
-                                         line=dict(color="#888", width=1.8, dash="dash")))
-        fig_sim.add_trace(go.Scatter(x=nav_l.index, y=nav_l.values, name=f"War ETF {lev_factor}x ⭐",
-                                     line=dict(color=ACCENT, width=3.2), fill="tozeroy",
-                                     fillcolor="rgba(178,30,53,0.08)"))
+        for lbl, nv, color, dash, star in navs:
+            fig_sim.add_trace(go.Scatter(
+                x=nv.index, y=nv.values, name=lbl, mode="lines+markers",
+                line=dict(color=color, width=3.6 if star else 1.9, dash=dash),
+                marker=dict(size=6 if star else 3)))
+        # סימון השיא על גרף הקרן
+        fig_sim.add_trace(go.Scatter(
+            x=[peak_date], y=[peak_val], mode="markers+text",
+            marker=dict(size=15, color=ACCENT, symbol="star", line=dict(color="#fff", width=1.2)),
+            text=[f"🚀 שיא {peak_ret:+.1f}%"], textposition="top center",
+            textfont=dict(color=ACCENT, size=13), showlegend=False, hoverinfo="skip"))
         fig_sim.add_hline(y=invest_amount, line_dash="dot", line_color="#999", line_width=1,
-                          annotation_text="קרן", annotation_position="right")
-        fig_sim.update_layout(height=420, hovermode="x unified", xaxis=dict(type="date", title="תאריך"),
-                              yaxis=dict(title="שווי התיק (₪)", tickprefix="₪", tickformat=",.0f"),
+                          annotation_text="קרן (סכום ההשקעה)", annotation_position="right")
+        # טווח Y אוטומטי סביב הנתונים (לא מ-0) — כדי שתנועות קטנות בחלון קצר יהיו קריאות
+        fig_sim.update_layout(height=430, hovermode="x unified", xaxis=dict(type="date", title="תאריך"),
+                              yaxis=dict(title=f"שווי התיק ({sym})", tickprefix=sym, tickformat=",.0f",
+                                         autorange=True),
                               legend=dict(x=0.01, y=0.99))
         st.plotly_chart(style_fig(fig_sim), use_container_width=True)
 
+        _fxnote = ("כולל המרת ₪/$ אמיתית לפי שער יומי" if (fx_full is not None and len(fx_full))
+                   else "ללא המרת מטבע — נתוני שער חסרים")
+        st.caption(f"💡 נטו · השקעה חד-פעמית בתחילת האירוע · {_fxnote}. "
+                   "🚀 השיא = הרווח המרבי במהלך האירוע (נקודת המימוש הטקטית, לפני דה-אסקלציה). "
+                   "DFEN = תעודת ביטחון ממונפת ×3 (מתחרה ישיר). תעודות ללא נתון בחלון הנבחר לא מוצגות.")
+
         st.divider()
-        st.markdown("#### ⚔️ כמה היית מרוויח בכל תקופת מלחמה?")
-        sim_rows = []
-        for pname, (ps, pe) in PERIODS_ANALYSIS.items():
-            r_etf = period_return(etf_full, ps, pe)
-            if r_etf is None: continue
-            r_lev = float((1 + lev_net(etf_full.loc[ps:pe], lev_factor)).prod() - 1)
-            r_spy = period_return(spy_full, ps, pe) if spy_full is not None else None
-            def fmt(r): return f"₪{r*invest_amount:,.0f} ({r*100:+.1f}%)"
-            sim_rows.append({"תקופה": pname, f"War ETF {lev_factor}x": fmt(r_lev),
-                             "S&P 500": fmt(r_spy) if r_spy is not None else "—"})
-        if sim_rows:
+        st.markdown(f"#### ⚔️ סיכום — כמה היית מרוויח בכל אירוע ({sym})")
+        tbl_rows = []
+        for ev, span in SIM_EVENTS.items():
+            if span is None:
+                continue
+            _es, _ee = span
+            _pe = data_end if _ee is None else pd.Timestamp(_ee)
+            row = {"אירוע": ev}
+            _navf = nav_series(etf_lev_full, pd.Timestamp(_es), _pe, False)
+            row["🚀 שיא ×3"] = (f"{sym}{float(_navf.max()):,.0f} ({(float(_navf.max())/invest_amount-1)*100:+.1f}%)"
+                               if _navf is not None else "—")
+            for (lbl, r, is_ils, color, dash, star) in assets:
+                nv = nav_series(r, pd.Timestamp(_es), _pe, is_ils)
+                row[lbl] = (f"{sym}{float(nv.iloc[-1]):,.0f} ({(float(nv.iloc[-1])/invest_amount-1)*100:+.1f}%)"
+                            if nv is not None else "—")
+            tbl_rows.append(row)
+        if tbl_rows:
             def color_cell(val):
-                if not isinstance(val, str) or val == "—": return ""
+                if not isinstance(val, str) or val == "—":
+                    return ""
                 return f"color:{POS if '+' in val else NEG};font-weight:bold"
-            st.dataframe(pd.DataFrame(sim_rows).set_index("תקופה").style.map(color_cell),
+            st.dataframe(pd.DataFrame(tbl_rows).set_index("אירוע").style.map(color_cell),
                          use_container_width=True)
-        st.caption("💡 הסימולציה ב-₪, נטו, מבוססת תשואת נכסי הבסיס — מניחה השקעה חד-פעמית בתחילת התקופה "
-                   "(ללא הפקדות נוספות) ולפני השפעת שער חליפין ₪/$.")
+
+        st.divider()
+        with st.expander("📉 ומה היה קורה בהחזקה ארוכת טווח? (אילוסטרטיבי — לא המלצת החזקה)"):
+            st.caption("להמחשת התזה בלבד. מוצר ×3 יומי אינו מיועד להחזקה ממושכת — שחיקת מינוף (vol decay) "
+                       "שוחקת ערך בתקופות דשדוש. המספרים כאן ממחישים את התזה, לא אסטרטגיית החזקה.")
+            RANGES = {"שנה": 1, "3 שנים": 3, "5 שנים": 5}
+            long_choice = st.radio("טווח", list(RANGES) + ["כל התקופה"],
+                                   horizontal=True, index=1, key="long_horizon")
+            if long_choice == "כל התקופה":
+                ls, le = data_start, data_end
+            else:
+                ls, le = data_end - pd.DateOffset(years=RANGES[long_choice]), data_end
+            ls = max(ls, data_start)
+            nav_long = nav_series(etf_lev_full, ls, le, False)
+            nav_spy_long = nav_series(spy_full, ls, le, False) if spy_full is not None else None
+            if nav_long is not None:
+                fl = float(nav_long.iloc[-1]); yrs = max((le - ls).days / 365.25, 0.01)
+                lc = st.columns(2)
+                lc[0].markdown(kpi(f"WAR ETF {lev_factor}x · אילוסטרטיבי", f"{sym}{fl:,.0f}",
+                                   f"{(fl/invest_amount-1)*100:+.1f}% · {yrs:.1f} שנים",
+                                   pos_neg(fl - invest_amount)), unsafe_allow_html=True)
+                if nav_spy_long is not None:
+                    fs = float(nav_spy_long.iloc[-1])
+                    lc[1].markdown(kpi("S&P 500", f"{sym}{fs:,.0f}",
+                                       f"{(fs/invest_amount-1)*100:+.1f}%",
+                                       pos_neg(fs - invest_amount)), unsafe_allow_html=True)
+                figL = go.Figure()
+                for war_name, wp in WAR_PERIODS.items():
+                    ws, we = pd.Timestamp(wp["start"]), pd.Timestamp(wp["end"])
+                    if ws <= le and we >= ls:
+                        figL.add_vrect(x0=max(ws, ls), x1=min(we, le), fillcolor=wp["fill"],
+                                       line=dict(color=wp["line"], width=1), layer="below")
+                if nav_spy_long is not None:
+                    figL.add_trace(go.Scatter(x=nav_spy_long.index, y=nav_spy_long.values, name="S&P 500",
+                                              line=dict(color="#8a93a3", width=1.8, dash="dash")))
+                figL.add_trace(go.Scatter(x=nav_long.index, y=nav_long.values, name=f"WAR ETF {lev_factor}x",
+                                          line=dict(color=ACCENT, width=3), fill="tozeroy",
+                                          fillcolor="rgba(0,166,81,0.08)"))
+                figL.update_layout(height=340, hovermode="x unified", xaxis=dict(type="date"),
+                                   yaxis=dict(title=f"שווי ({sym})", tickprefix=sym, tickformat=",.0f"),
+                                   legend=dict(x=0.01, y=0.99))
+                st.plotly_chart(style_fig(figL), use_container_width=True)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # TAB 4 — מודל עסקי ומבנה
@@ -727,7 +978,7 @@ with tab_biz:
         fee_data = {
             "TQQQ\n3x Nasdaq": 0.86, "UPRO\n3x S&P 500": 0.91, "SOXL\n3x Chips": 0.99,
             "LABU\n3x Biotech": 1.09, "ITA\nDefense 1x": 0.40, "XAR\nAerospace 1x": 0.35,
-            "WAR ETF 3x\n⭐ קסם": 2.0,
+            "WAR ETF 3x\n⭐ הראל": 2.0,
         }
         colors_fee = [ACCENT if "WAR" in k else "#3a4252" for k in fee_data]
         fig_fee = go.Figure(go.Bar(x=list(fee_data.keys()), y=list(fee_data.values()),
@@ -764,12 +1015,12 @@ with tab_biz:
 # ═══════════════════════════════════════════════════════════════════════════════
 with tab_prospectus:
     st.markdown("## 📄 תשקיף — הנפקה ראשונה לציבור")
-    st.markdown("### תעודת סל: **WAR (6F) ETF 3X**")
+    st.markdown("### תעודת סל: **הראל סל WAR (6F) 3X**")
     st.divider()
 
     st.markdown("""
 #### 1. תמצית התשקיף ופרטי המנפיק
-- **1.1 שם המנפיק ומבנה משפטי:** קסם קרנות נאמנות בע״מ (התאגדה ב-2003).
+- **1.1 שם המנפיק ומבנה משפטי:** הראל קרנות נאמנות בע״מ, מקבוצת הראל ביטוח ופיננסים.
 - **1.2 תיאור כללי:** נייר הערך המוצע הוא תעודת סל הרשומה למסחר בבורסה לני"ע. הקרן מציעה חשיפה ישירה לחמישה סקטורים.
 - **1.3 מטרת הגיוס:** התמורה מהנפקת היחידות תשמש לרכישת נכסי המעקב של המדד, בניכוי עמלות ודמי ניהול.
 
@@ -806,6 +1057,6 @@ with tab_prospectus:
 # ── Footer ──────────────────────────────────────────────────────────────────────
 st.divider()
 st.markdown(f"""<div style="text-align:center;color:{MUTED};font-size:12px;padding:8px 0">
-    WAR (6F) ETF 3X — קסם קרנות נאמנות בע״מ &nbsp;|&nbsp; נתונים: Yahoo Finance · TASE/גלובס<br>
+    הראל סל WAR (6F) 3X — הראל קרנות נאמנות בע״מ &nbsp;|&nbsp; נתונים: Yahoo Finance · TASE/גלובס<br>
     <b>לצרכי מחקר ולמידה בלבד — אין לראות בכך ייעוץ השקעות</b>
 </div>""", unsafe_allow_html=True)
